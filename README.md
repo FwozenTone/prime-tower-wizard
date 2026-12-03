@@ -114,7 +114,7 @@ Regenerate after changing model geometry, materials or layer heights. Do not spl
 - Separate material types stay in separate vertical sections. An active tool of the same material type can maintain an idle tool’s section to reduce swaps.
 - Rounded external ribs, an outer frame, reinforcing gussets, and a configurable zero-gap brim built into the assembly. Slicer brim is disabled for the tower only.
 - Configurable width, rib size, brim width, brim thickness, and minimum priming volume; defaults are 30 mm, 5 mm, 5 mm, 0.6 mm, and 5 mm³. Brim thickness accepts 0.5–1.5 mm.
-- Tower-only settings disable scarf seams for full-flow priming starts and suppress tiny junction paths. The original project remains unchanged; generated projects align support layers as described below.
+- Tower-only settings disable scarf seams for full-flow priming starts and suppress tiny junction paths. 
 - Explicit selection of the outer-wall/rib filament for each plate. Selection is required before generation and resets when a new project is chosen.
 - Tower height ends at the last relevant reference pickup layer. Variable layer boundaries follow the reference print when compatible with the configured tools.
 - The audit checks tower visits after tool changes, material confinement, layer coverage and priming volume. It cannot inspect motion hidden inside firmware macros or certify physical collision clearance.
