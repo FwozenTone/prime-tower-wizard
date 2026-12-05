@@ -32,7 +32,8 @@ If a tower will not generate for a plate, manually slice the 3mf and check for s
 
 | Application | Version | Purpose |
 | --- | --- | --- |
-| [Prime Tower Wizard](apps/isolated-prime-tower-v1.3.46/) | 1.3.46 | Generate a material-isolated tower project and open it in Orca for slicing. Version defaults slicer selection to version last used to save selected 3mf. |
+| [Prime Tower Wizard](apps/isolated-prime-tower-v1.3.49/) | 1.3.49 | Generate a material-isolated tower project and open it in Orca for slicing. Version defaults slicer selection to version last used to save selected 3mf. |
+| [Previous Prime Tower Wizard](apps/isolated-prime-tower-v1.3.46/) | 1.3.46 | Retained for rollback. |
 | [Previous Prime Tower Wizard](apps/isolated-prime-tower-v1.3.40/) | 1.3.40 | Retained for rollback. |
 | [Previous Prime Tower Wizard](apps/isolated-prime-tower-v1.3.25/) | 1.3.25 | Previous version with out gussets, brim thickness setting, and original priming path. |
 | [Tower Speed Ramp](apps/tower-speed-ramp-v1.0.1/) | 1.0.1 | Optional Orca post-processing script that gradually increases extrusion speed while priming after tool pickup. |
@@ -77,7 +78,7 @@ Set-Location prime-tower-wizard
 1. Start the installer from the same Terminal window:
 
    ```sh
-   open "apps/isolated-prime-tower-v1.3.46/Install Prime Tower Wizard.command"
+   open "apps/isolated-prime-tower-v1.3.49/Install Prime Tower Wizard.command"
    ```
 
    Alternatively, open the downloaded folder in Finder and double-click that file.
@@ -93,7 +94,7 @@ Close any older wizard session before launching the installed version.
 Keep the application folders in a permanent location. On Windows, use `Start Prime Tower Wizard.bat` inside the wizard folder. On Linux, run `sh start-prime-tower-wizard.sh`, or start the wizard directly:
 
 ```sh
-python3 apps/isolated-prime-tower-v1.3.46/tower_wizard.py
+python3 apps/isolated-prime-tower-v1.3.49/tower_wizard.py
 ```
 
 For ramping, use the full path to your Python executable and the post-processing script as described below.
@@ -119,29 +120,36 @@ Regenerate after changing model geometry, materials or layer heights. Do not spl
 - Tower height ends at the last relevant reference pickup layer. Variable layer boundaries follow the reference print when compatible with the configured tools.
 - The audit checks tower visits after tool changes, material confinement, layer coverage and priming volume. It cannot inspect motion hidden inside firmware macros or certify physical collision clearance.
 
-The separate audit in v1.3.46 still rejects a model-brim-first sequence, even though a model brim can serve as initial priming. This does not block tower generation. G-code validation does not guarantee physical freedom from blobs or nozzle catches.
+The separate audit in v1.3.49 still rejects a model-brim-first sequence, even though a model brim can serve as initial priming. This does not block tower generation. G-code validation does not guarantee physical freedom from blobs or nozzle catches.
 
 ## Updated Tower Generation Rules
 
-**Applies to version 1.3.46 and later.**
+**Current rules: version 1.3.49 and later.** These include the filament- and time-saving optimizations below. The prior [1.3.46 rules](apps/isolated-prime-tower-v1.3.46/TOWER_GENERATION_RULES.md) and application remain available.
+
+Compared with 1.3.46, the comparison project used **7.6–7.7% less tower filament** and had **27.7–29.3% shorter estimated whole-print time** in Orca and Snapmaker Orca. See the [version description](#version) for measurements and conditions.
 
 1. Process only user-selected plates, independently. Count distinct filaments used by objects and supports, grouped by material type.
 2. If a selected plate uses exactly one filament throughout the print, generate no tower. Log: “Plate N: No prime tower needed—only one filament is used.” Do not report this for unselected plates.
 3. Require an explicit outer-wall/rib filament selection per plate. Do not infer it from the supports. Preserve it with that plate’s other parameters; reset it to unselected when a new project is chosen. The selected slot must be a used rigid filament, consistent with the existing frame constraints.
-4. Allocate each material type as many areas as the maximum number of its distinct filaments used on any single layer, including objects and supports. Apply this to the outer-wall material too.
-5. The initial footprint and first layer have at least two internal areas overall. With multiple filaments of one material type, provide at least two initial areas even when only one filament is active per layer. Higher layers may shrink to one active area, including when different filaments of the same type alternate between layers. Exactly one filament throughout the print still means no tower.
-6. Always retain at least one internal area for the chosen outer-wall material, together with its walls and ribs, on every tower layer to full tower height. Additional areas of that material may retire under the remaining-demand rule.
+4. Allocate each material type as many areas as the maximum number of its distinct filaments used on any single layer, including objects and supports. For the outer-wall material, exclude the selected shell tool from internal-area demand: that tool primes on the shell. Other tools of that same material still require areas.
+5. There is no minimum of two internal areas. The shell serves as the selected shell filament’s prime area. One PLA filament plus one PETG filament therefore needs exactly one internal area, for whichever filament is not assigned to the shell. This also applies to multiple filaments of the same material: two PLA filaments need only one internal PLA area in addition to the PLA shell. Exactly one filament throughout the entire print still means no tower.
+6. The selected outer-wall tool primes on the walls and ribs, which continue to full tower height. Do not reserve an internal area for that tool. Retain same-material internal areas only for other tools of that material; the shell tool may maintain those areas on layers where it is active and those tools are absent but needed later. Those areas retire when no longer needed.
 7. Print every retained area of each still-needed material on each layer. If fewer matching filaments are active than there are areas, use an active filament of the same type for the extras. If none are active but the type will return, use a matching filament to maintain continuity.
 8. Stop a non-wall material’s areas after its final use, not during temporary gaps. Determine final use from the complete original plate, including supports.
 9. Never stack different material types. Tools/colors of the same type can share areas across layers.
 10. End the tower at the last layer with a filament change, including changes between layers and changes involving supports. Initial tool selection alone is not a filament change.
 
-11. At each layer, determine the maximum number of distinct filaments of each material on that layer or any later model/support layer. Retain that many areas of the material, with at least one for the outer-wall material. Retire surplus areas permanently; do not shrink during a temporary dip when higher demand returns later. This applies to any starting area count, up to the supported 12 filaments.
+11. At each layer, determine the maximum number of distinct filaments of each material on that layer or any later model/support layer. Retain that many areas of the material, excluding the selected shell tool from internal-area demand. No internal area is required for the shell material once its other tools are finished. Retire surplus areas permanently; do not shrink during a temporary dip when higher demand returns later. This applies to any starting area count, up to the supported 12 filaments.
 12. Keep each material’s areas grouped contiguously. When demand falls, retain the areas nearest the outer end walls along the direction in which the areas are stacked. All areas span the tower width. Resolve equal distances deterministically by lower area index. Retained areas stay at their original XY positions; retired areas end at their last required layer, without unsupported restarts or material replacement.
 13. Disable the slicer’s native tower in the generated project and mark that value as an explicit process override so the GUI retains it. This is a project-wide setting.
 14. Align support layers with model layers before automatic reference slicing and in the generated project, as Orca does for native towers. Disable Independent support layer height and retain the project override. This may round support Z gaps to the model layer grid. Do not lower nozzle layer-height limits to bypass mismatches. Preserve the original input project.
 
 Implementation preserves per-plate geometry settings, reference variable layer heights, combined brim and gussets, material isolation, XY-only placement, and the existing review-in-Orca workflow. Generation does not run the optional final G-code audit.
+
+15. Keep 0.8 mm shell/rib geometry, but use one wall loop, no sparse infill, and suppress tiny gap-fill paths on the frame. Preserve the solid built-in brim thickness. If necessary for the requested priming volume, increase tower depth rather than restore a dedicated shell-tool area.
+16. Use one centered 1.2 mm gusset on sides narrower than 30 mm, and two on sides 30 mm or wider. Existing brim attachment, gusset reach, and height limits remain.
+
+17. Shell ownership can substitute in both directions for any material type. On each layer, use the selected shell tool if it is active in the model or supports; otherwise use an active tool of the same material. If none is active, use the selected shell tool to maintain the structure. The donor prints its internal area as usual and also the outer walls, ribs, brim, and gussets on that layer. No cross-material substitution is allowed. The optional audit uses this per-layer shell ownership.
 
 ## Optional volume-based ramping
 
@@ -159,15 +167,38 @@ The script audits before and after modification, replaces the working export onl
 
 For the Voron workflow, ramping applies at export/send; normal slicer preview retains the original speeds. Inspect the exported plain G-code to see modified speeds. Time estimates are not recalculated.
 
-See the [wizard guide](apps/isolated-prime-tower-v1.3.46/README.md) and [ramping guide](apps/tower-speed-ramp-v1.0.1/README.md) for detailed usage and limitations.
+See the [wizard guide](apps/isolated-prime-tower-v1.3.49/README.md) and [ramping guide](apps/tower-speed-ramp-v1.0.1/README.md) for detailed usage and limitations.
 
 ## Version
+
+### 1.3.49 — reduced tower filament usage and printing time
+
+Compared with **1.3.46**, the same five-filament comparison project produced these results:
+
+| Slicer | Tower filament reduction | Estimated whole-print time reduction | Tool selections |
+| --- | --- | --- | --- |
+| OrcaSlicer | **7.7%** | **29.3%** (1:50:49 → 1:18:18) | 190 → 116 (**38.9% fewer**) |
+| Snapmaker Orca | **7.6%** | **27.7%** (1:50:46 → 1:20:06) | 190 → 115 (**39.5% fewer**) |
+
+Tower filament is measured from deposited G-code extrusion volume within the tower, brim, and gussets, across all tools. Time is the slicer's estimate for the **whole print**, including tool changes—not an isolated tower-time measurement or a physical print timing. These are comparison-project results; savings depend on the project, settings, and toolchanger. Both versions used the same source project and reference G-code, 20 mm tower width, 5 mm ribs, 5 mm brim, 0.6 mm brim thickness, and 5 mm³ minimum priming. The generated 1.3.49 output passed priming audits in both slicers.
+
+The optimizations introduced since 1.3.46 are:
+
+- The selected shell filament primes on the outer structure without reserving a dedicated internal area.
+- Removed the two-internal-area minimum. Two filaments need only one internal area plus the shell, including when both are the same material.
+- Reduced frame printing with one wall loop, no sparse infill, and suppressed tiny gap-fill paths while retaining 0.8 mm geometry and the solid brim.
+- One centered gusset on sides below 30 mm; two on wider sides.
+- Same-material substitution works both ways: the shell tool can maintain internal areas, and an active internal-area tool can print the outer structure when the selected shell tool is absent.
+- Internal-area retirement, material isolation, and minimum priming volume remain in effect. Tower depth can increase when needed to preserve shell priming volume.
+
+**1.3.46 remains available for rollback.**
+
 
 Default slicer selection now matches version last used to save 3mf
 
 Version 1.3.40 displays plate-generation failure reasons in red and immediately clears previous logs and results when generation is restarted. Version 1.3.46 adds the material-area allocation and retirement rules below.
 
-Prime Tower Wizard v1.3.46 uses the stable installation folder `Tower_Wizard` and app name **Prime Tower Wizard.app**. Quit the running wizard before upgrading. The repository retains v1.3.40 and v1.3.25 alongside v1.3.46 for rollback; Tower Speed Ramp is versioned independently.
+Prime Tower Wizard v1.3.49 uses the stable installation folder `Tower_Wizard` and app name **Prime Tower Wizard.app**. Quit the running wizard before upgrading. The repository retains v1.3.46, v1.3.40 and v1.3.25 alongside v1.3.49 for rollback; Tower Speed Ramp is versioned independently.
 
 Added support for Snapmaker Orca alongside Mainline Orca, with easy slicer selection.
 
