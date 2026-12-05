@@ -34,8 +34,6 @@ If a tower will not generate for a plate, manually slice the 3mf and check for s
 | --- | --- | --- |
 | [Prime Tower Wizard](apps/isolated-prime-tower-v1.3.49/) | 1.3.49 | Generate a material-isolated tower project and open it in Orca for slicing. Version defaults slicer selection to version last used to save selected 3mf. |
 | [Previous Prime Tower Wizard](apps/isolated-prime-tower-v1.3.46/) | 1.3.46 | Retained for rollback. |
-| [Previous Prime Tower Wizard](apps/isolated-prime-tower-v1.3.40/) | 1.3.40 | Retained for rollback. |
-| [Previous Prime Tower Wizard](apps/isolated-prime-tower-v1.3.25/) | 1.3.25 | Previous version with out gussets, brim thickness setting, and original priming path. |
 | [Tower Speed Ramp](apps/tower-speed-ramp-v1.0.1/) | 1.0.1 | Optional Orca post-processing script that gradually increases extrusion speed while priming after tool pickup. |
 
 The applications are independent. The wizard works without the ramping script.
