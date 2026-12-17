@@ -32,7 +32,8 @@ If a tower will not generate for a plate, manually slice the 3mf and check for s
 
 | Application | Version | Purpose |
 | --- | --- | --- |
-| [Prime Tower Wizard](apps/isolated-prime-tower-v1.3.49/) | 1.3.49 | Generate a material-isolated tower project and open it in Orca for slicing. Version defaults slicer selection to version last used to save selected 3mf. |
+| [Prime Tower Wizard](apps/isolated-prime-tower-v1.3.53/) | 1.3.53 | Generate or replace towers on selected plates. Includes OrcaSlicer 2.5.4 compatibility improvements. |
+| [Previous Prime Tower Wizard](apps/isolated-prime-tower-v1.3.49/) | 1.3.49 | Retained for rollback. |
 | [Previous Prime Tower Wizard](apps/isolated-prime-tower-v1.3.46/) | 1.3.46 | Retained for rollback. |
 | [Tower Speed Ramp](apps/tower-speed-ramp-v1.0.1/) | 1.0.1 | Optional Orca post-processing script that gradually increases extrusion speed while priming after tool pickup. |
 
@@ -76,7 +77,7 @@ Set-Location prime-tower-wizard
 1. Start the installer from the same Terminal window:
 
    ```sh
-   open "apps/isolated-prime-tower-v1.3.49/Install Prime Tower Wizard.command"
+   open "apps/isolated-prime-tower-v1.3.53/Install Prime Tower Wizard.command"
    ```
 
    Alternatively, open the downloaded folder in Finder and double-click that file.
@@ -92,7 +93,7 @@ Close any older wizard session before launching the installed version.
 Keep the application folders in a permanent location. On Windows, use `Start Prime Tower Wizard.bat` inside the wizard folder. On Linux, run `sh start-prime-tower-wizard.sh`, or start the wizard directly:
 
 ```sh
-python3 apps/isolated-prime-tower-v1.3.49/tower_wizard.py
+python3 apps/isolated-prime-tower-v1.3.53/tower_wizard.py
 ```
 
 For ramping, use the full path to your Python executable and the post-processing script as described below.
@@ -122,7 +123,7 @@ The separate audit in v1.3.49 still rejects a model-brim-first sequence, even th
 
 ## Updated Tower Generation Rules
 
-**Current rules: version 1.3.49 and later.** These include the filament- and time-saving optimizations below. The prior [1.3.46 rules](apps/isolated-prime-tower-v1.3.46/TOWER_GENERATION_RULES.md) and application remain available.
+**Current rules for version 1.3.53 and later.** These include the filament- and time-saving optimizations below. The prior [1.3.46 rules](apps/isolated-prime-tower-v1.3.46/TOWER_GENERATION_RULES.md) and application remain available.
 
 Compared with 1.3.46, the comparison project used **7.6–7.7% less tower filament** and had **27.7–29.3% shorter estimated whole-print time** in Orca and Snapmaker Orca. See the [version description](#version) for measurements and conditions.
 
@@ -149,6 +150,8 @@ Implementation preserves per-plate geometry settings, reference variable layer h
 
 17. Shell ownership can substitute in both directions for any material type. On each layer, use the selected shell tool if it is active in the model or supports; otherwise use an active tool of the same material. If none is active, use the selected shell tool to maintain the structure. The donor prints its internal area as usual and also the outer walls, ribs, brim, and gussets on that layer. No cross-material substitution is allowed. The optional audit uses this per-layer shell ownership.
 
+18. Select a plate with an existing wizard tower to replace it in the new 3MF. Unselected, skipped, and failed plates keep their existing towers.
+
 ## Optional volume-based ramping
 
 In the generated tower project, configure **Process > Others > Post Processing Scripts** with the following as the **last** script. Replace all paths with absolute paths on your computer:
@@ -165,9 +168,15 @@ The script audits before and after modification, replaces the working export onl
 
 For the Voron workflow, ramping applies at export/send; normal slicer preview retains the original speeds. Inspect the exported plain G-code to see modified speeds. Time estimates are not recalculated.
 
-See the [wizard guide](apps/isolated-prime-tower-v1.3.49/README.md) and [ramping guide](apps/tower-speed-ramp-v1.0.1/README.md) for detailed usage and limitations.
+See the [wizard guide](apps/isolated-prime-tower-v1.3.53/README.md) and [ramping guide](apps/tower-speed-ramp-v1.0.1/README.md) for detailed usage and limitations.
 
 ## Version
+
+### 1.3.53 — replace existing towers and improve slicer compatibility
+
+Select plates with existing towers and click **Generate selected towers**. The wizard removes each old tower from a working copy before slicing and places its replacement at the standard starting position. Review placement in Orca before printing. The original file stays unchanged.
+
+Both slicers now use plain reference G-code first. The wizard checks supported command-line options, retries compatible export methods when needed, and reports conflicting print paths. It disables the native tower before reference slicing.
 
 ### 1.3.49 — reduced tower filament usage and printing time
 
@@ -196,7 +205,7 @@ Default slicer selection now matches version last used to save 3mf
 
 Version 1.3.40 displays plate-generation failure reasons in red and immediately clears previous logs and results when generation is restarted. Version 1.3.46 adds the material-area allocation and retirement rules below.
 
-Prime Tower Wizard v1.3.49 uses the stable installation folder `Tower_Wizard` and app name **Prime Tower Wizard.app**. Quit the running wizard before upgrading. The repository retains v1.3.46, v1.3.40 and v1.3.25 alongside v1.3.49 for rollback; Tower Speed Ramp is versioned independently.
+Prime Tower Wizard v1.3.53 uses the stable installation folder `Tower_Wizard` and app name **Prime Tower Wizard.app**. Quit the running wizard before upgrading. The repository retains v1.3.49 and v1.3.46 alongside v1.3.53 for rollback; Tower Speed Ramp is versioned independently.
 
 Added support for Snapmaker Orca alongside Mainline Orca, with easy slicer selection.
 
