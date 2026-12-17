@@ -117,13 +117,11 @@ Regenerate after changing model geometry, materials or layer heights. Do not spl
 - Tower height ends at the last relevant reference pickup layer. Variable layer boundaries follow the reference print when compatible with the configured tools.
 - The audit checks tower visits after tool changes, material confinement, layer coverage and priming volume. It cannot inspect motion hidden inside firmware macros or certify physical collision clearance.
 
-The separate audit in v1.3.49 still rejects a model-brim-first sequence, even though a model brim can serve as initial priming. This does not block tower generation. G-code validation does not guarantee physical freedom from blobs or nozzle catches.
-
 ## Updated Tower Generation Rules
 
-**Current rules for version 1.3.53 and later.** These include the filament- and time-saving optimizations below. The prior [1.3.46 rules](apps/isolated-prime-tower-v1.3.46/TOWER_GENERATION_RULES.md) and application remain available.
+**Current rules for version 1.3.53 and later.** These include the filament- and time-saving optimizations below. 
 
-Compared with 1.3.46, the comparison project used **7.6–7.7% less tower filament** and had **27.7–29.3% shorter estimated whole-print time** in Orca and Snapmaker Orca. See the [version description](#version) for measurements and conditions.
+Compared with earlier versions, the comparison project used **7.6–7.7% less tower filament** and had **27.7–29.3% shorter estimated whole-print time** in Orca and Snapmaker Orca. See the [version description](#version) for measurements and conditions.
 
 1. Process only user-selected plates, independently. Count distinct filaments used by objects and supports, grouped by material type.
 2. If a selected plate uses exactly one filament throughout the print, generate no tower. Log: “Plate N: No prime tower needed—only one filament is used.” Do not report this for unselected plates.
@@ -176,18 +174,18 @@ Select plates with existing towers and click **Generate selected towers**. The w
 
 Both slicers now use plain reference G-code first. The wizard checks supported command-line options, retries compatible export methods when needed, and reports conflicting print paths. It disables the native tower before reference slicing.
 
-### 1.3.49 — reduced tower filament usage and printing time
+Reduced tower filament usage and printing time
 
-Compared with **1.3.46**, the same five-filament comparison project produced these results:
+Compared with earlier versions, the same five-filament comparison project produced these results:
 
 | Slicer | Tower filament reduction | Estimated whole-print time reduction | Tool selections |
 | --- | --- | --- | --- |
 | OrcaSlicer | **7.7%** | **29.3%** (1:50:49 → 1:18:18) | 190 → 116 (**38.9% fewer**) |
 | Snapmaker Orca | **7.6%** | **27.7%** (1:50:46 → 1:20:06) | 190 → 115 (**39.5% fewer**) |
 
-Tower filament is measured from deposited G-code extrusion volume within the tower, brim, and gussets, across all tools. Time is the slicer's estimate for the **whole print**, including tool changes—not an isolated tower-time measurement or a physical print timing. These are comparison-project results; savings depend on the project, settings, and toolchanger. Both versions used the same source project and reference G-code, 20 mm tower width, 5 mm ribs, 5 mm brim, 0.6 mm brim thickness, and 5 mm³ minimum priming. The generated 1.3.49 output passed priming audits in both slicers.
+Tower filament is measured from deposited G-code extrusion volume within the tower, brim, and gussets, across all tools. Time is the slicer's estimate for the **whole print**, including tool changes—not an isolated tower-time measurement or a physical print timing. These are comparison-project results; savings depend on the project, settings, and toolchanger. Both versions used the same source project and reference G-code, 20 mm tower width, 5 mm ribs, 5 mm brim, 0.6 mm brim thickness, and 5 mm³ minimum priming. 
 
-The optimizations introduced since 1.3.46 are:
+The optimizations introduced recently are:
 
 - The selected shell filament primes on the outer structure without reserving a dedicated internal area.
 - Removed the two-internal-area minimum. Two filaments need only one internal area plus the shell, including when both are the same material.
@@ -196,14 +194,11 @@ The optimizations introduced since 1.3.46 are:
 - Same-material substitution works both ways: the shell tool can maintain internal areas, and an active internal-area tool can print the outer structure when the selected shell tool is absent.
 - Internal-area retirement, material isolation, and minimum priming volume remain in effect. Tower depth can increase when needed to preserve shell priming volume.
 
-**1.3.46 remains available for rollback.**
-
 
 Default slicer selection now matches version last used to save 3mf
 
-Version 1.3.40 displays plate-generation failure reasons in red and immediately clears previous logs and results when generation is restarted. Version 1.3.46 adds the material-area allocation and retirement rules below.
 
-Prime Tower Wizard v1.3.53 uses the stable installation folder `Tower_Wizard` and app name **Prime Tower Wizard.app**. Quit the running wizard before upgrading. The repository retains v1.3.49 and v1.3.46 alongside v1.3.53 for rollback; Tower Speed Ramp is versioned independently.
+Prime Tower Wizard v1.3.53 uses the stable installation folder `Tower_Wizard` and app name **Prime Tower Wizard.app**. Quit the running wizard before upgrading. Tower Speed Ramp is versioned independently.
 
 Added support for Snapmaker Orca alongside Mainline Orca, with easy slicer selection.
 
@@ -226,8 +221,6 @@ From the repository root:
 python3 -m unittest discover -s apps/isolated-prime-tower-v1.3.40 -p 'test_*.py'
 python3 -m unittest discover -s apps/tower-speed-ramp-v1.0.1 -p 'test_*.py'
 ```
-
-Synthetic tests do not replace reviewing the final slice or testing the export hook and physical print on the target machine. The separate ramping utility still requires end-to-end GUI export/send and hardware validation.
 
 ## License and disclaimer
 
