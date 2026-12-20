@@ -34,7 +34,7 @@ If a tower will not generate for a plate, manually slice the 3mf and check for s
 
 | Application | Version | Purpose |
 | --- | --- | --- |
-| [Prime Tower Wizard](apps/isolated-prime-tower-v1.3.61/) | 1.3.61 | Choose shell filaments by plate and color, then generate or replace towers. |
+| [Prime Tower Wizard](apps/isolated-prime-tower-v1.3.61/) | 1.3.61 | Shell filament selections are now limited to only those used on the plate and include a color swatch of the filament for better usability. |
 | [Tower Speed Ramp](apps/tower-speed-ramp-v1.0.1/) | 1.0.1 | Optional Orca post-processing script that gradually increases extrusion speed while priming after tool pickup. |
 
 The applications are independent. The wizard works without the ramping script.
