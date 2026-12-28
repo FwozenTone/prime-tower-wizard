@@ -2,8 +2,6 @@
 
 Quick Note: As I continue to use PTW with my own printing, making every effort to maintain compatibility with current Orca and Snorca releases.  A few of the recent slicer releases have required some changes to PTW in order to keep working properly.  Consistently using this in my own work, and I want it to continue to work well for others.  If a recent slicer release is causing issues, check back to see if there is an updated version as I plan to continue to update it as needed.
 
-Used to generate a custom prime tower that can be used with multi-material prints instead of the slicer generated prime tower.  For instance PLA print with PETG supports.  Avoids difficulties of having mixed materials prime cleanly by preventing them from priming over the top of each other.
-
 Takes an existing 3mf as input and generates a custom prime tower that exactly matches the filaments used to print the objects/supports on the plate. 
 
 Creates dedicated sections within the tower for different filament types, ensuring that PLA is not priming on top of PETG, and vice versa.  Works with printed objects having more than 2 filament types.  Keeps the priming sections for the different filament types separate from each other.
