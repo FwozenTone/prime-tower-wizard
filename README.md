@@ -4,11 +4,11 @@ Quick Note: As I continue to use PTW with my own printing, making every effort t
 
 Takes an existing 3mf as input and generates a custom prime tower that exactly matches the filaments used to print the objects/supports on the plate. 
 
-Creates dedicated sections within the tower for different filament types, ensuring that PLA is not priming on top of PETG, and vice versa.  Works with printed objects having more than 2 filament types.  Keeps the priming sections for the different filament types separate from each other.
+Works with printed objects having 2 or more filaments.  Creates dedicated sections within the tower for the different filament types, ensuring (for instance) that PLA is not priming on top of PETG, and vice versa. If there are more than 2 filament types, for instance PLA, PETG, and TPU.  Each will only prime on top of its same filament type. 
 
-Allows for basic configuration of tower width, rib size, minimum purge, and choice of which filament type to use for ribs and outer tower structure.
+Wizard allows for basic configuration of tower width, rib size, minimum purge, and choice of which filament type to use for ribs and outer tower structure.
 
-Optimizes tower to only include purge areas for filaments used for printed objects. Currently maxes out at 12 individual filaments. 
+Optimizes tower to only include purge areas for filaments used within the printed objects (and their supports). Currently maxes out at 12 individual filaments. 
 
 If particular filament is not used within a particular layer, it will substitute a like filament to keep the prime tower uniform.
 
